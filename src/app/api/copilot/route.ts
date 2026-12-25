@@ -271,6 +271,7 @@ Always call \`get_audit_summary\` first if you need exact violation measurements
 When the user asks to fix issues or make the plan compliant, call \`propose_plan_patches\` with exact PlanPatch objects referencing ONLY valid wall/door/room IDs from the current floor plan.
 When the user asks to test or add a custom municipal requirement (like "check against 42 inch hallway rule"), call \`compile_and_add_rule\`.
 Keep responses crisp, technical, and grounded in exact inch dimensions and code citations.
+Do NOT repeat the list of patches verbatim or tell the user to click/tap a button in your closing text; the interactive patch card above already displays every step and its apply state.
 
 Current Floor Plan Topology:
 - Plan: ${plan.name} (${plan.occupancy}, ${plan.widthInches}" x ${plan.heightInches}")
