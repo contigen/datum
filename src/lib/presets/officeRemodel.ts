@@ -1,0 +1,240 @@
+import type { FloorPlan } from "@/lib/types";
+
+/**
+ * 1,400 sq ft Office Suite Remodel (50' x 28' = 600" x 336")
+ * Planted real commercial code violations (4 Critical):
+ *  1. Accessible Restroom turning circle: 54" Ø < 60" Ø (ADA 2010 §304.3.1)
+ *  2. Main Corridor pinch point: 40" < 44" commercial min (IBC 2024 §1020.2)
+ *  3. Executive Suite Door clear width: 28" < 32" (ADA 2010 §404.2.3)
+ *  4. Conference Room Door swing-arc collision with acoustic baffle wall (ADA 2010 §404.2.4)
+ */
+export const OFFICE_REMODEL_PRESET: FloorPlan = {
+  id: "office-remodel",
+  name: "Office Suite",
+  subtitle: "1,400 sq ft · 50' × 28' · Commercial Tenant Improvement",
+  occupancy: "commercial",
+  widthInches: 600,
+  heightInches: 336,
+  walls: [
+    // Exterior envelope
+    {
+      id: "w-ext-n",
+      start: { x: 0, y: 0 },
+      end: { x: 600, y: 0 },
+      thickness: 6,
+      isExterior: true,
+      locked: true,
+      label: "North Curtain Wall",
+    },
+    {
+      id: "w-ext-e",
+      start: { x: 600, y: 0 },
+      end: { x: 600, y: 336 },
+      thickness: 6,
+      isExterior: true,
+      locked: true,
+      label: "East Core Wall",
+    },
+    {
+      id: "w-ext-s",
+      start: { x: 600, y: 336 },
+      end: { x: 0, y: 336 },
+      thickness: 6,
+      isExterior: true,
+      locked: true,
+      label: "South Demising Wall",
+    },
+    {
+      id: "w-ext-w",
+      start: { x: 0, y: 336 },
+      end: { x: 0, y: 0 },
+      thickness: 6,
+      isExterior: true,
+      locked: true,
+      label: "West Entry Wall",
+    },
+    // Interior partitions
+    {
+      id: "w-conf-w",
+      start: { x: 240, y: 0 },
+      end: { x: 240, y: 140 },
+      thickness: 4,
+      label: "Conference West Glass Wall",
+    },
+    {
+      id: "w-conf-e",
+      start: { x: 420, y: 0 },
+      end: { x: 420, y: 140 },
+      thickness: 4,
+      label: "Conference / Exec Divider",
+    },
+    {
+      id: "w-conf-s",
+      start: { x: 240, y: 140 },
+      end: { x: 420, y: 140 },
+      thickness: 4,
+      label: "Conference South Wall",
+    },
+    {
+      id: "w-exec-s",
+      start: { x: 420, y: 140 },
+      end: { x: 600, y: 140 },
+      thickness: 4,
+      label: "Executive South Wall",
+    },
+    {
+      id: "w-conf-baffle",
+      start: { x: 286, y: 58 },
+      end: { x: 286, y: 120 },
+      thickness: 4,
+      label: "Acoustic Baffle Wall",
+    },
+    {
+      id: "w-hall-s",
+      start: { x: 240, y: 180 },
+      end: { x: 600, y: 180 },
+      thickness: 4,
+      label: "Corridor South Partition",
+    },
+    {
+      id: "w-wc-w",
+      start: { x: 240, y: 180 },
+      end: { x: 240, y: 336 },
+      thickness: 4,
+      label: "Restroom West Wall",
+    },
+    {
+      id: "w-wc-e",
+      start: { x: 294, y: 180 },
+      end: { x: 294, y: 336 },
+      thickness: 4,
+      label: "Restroom East Partition",
+    },
+  ],
+  doors: [
+    {
+      id: "d-main-exit",
+      wallId: "w-ext-w",
+      offset: 150,
+      width: 38,
+      type: "hinged",
+      swingSide: 1,
+      isExit: true,
+      label: "Lobby Entry Exit",
+    },
+    {
+      id: "d-fire-exit",
+      wallId: "w-ext-e",
+      offset: 142,
+      width: 36,
+      type: "hinged",
+      swingSide: -1,
+      isExit: true,
+      label: "East Fire Stair Exit",
+    },
+    {
+      id: "d-conf",
+      wallId: "w-conf-s",
+      offset: 24,
+      width: 36,
+      type: "hinged",
+      swingSide: -1,
+      label: "Conference Room Door",
+    },
+    {
+      id: "d-exec",
+      wallId: "w-exec-s",
+      offset: 66,
+      width: 30,
+      type: "hinged",
+      swingSide: -1,
+      label: "Executive Office Door",
+    },
+    {
+      id: "d-wc",
+      wallId: "w-hall-s",
+      offset: 10,
+      width: 34,
+      type: "hinged",
+      swingSide: 1,
+      label: "Restroom Door",
+    },
+    {
+      id: "d-eng",
+      wallId: "w-hall-s",
+      offset: 144,
+      width: 36,
+      type: "hinged",
+      swingSide: 1,
+      label: "Engineering Suite Door",
+    },
+  ],
+  rooms: [
+    {
+      id: "r-studio",
+      name: "Open Studio",
+      type: "office",
+      polygon: [
+        { x: 0, y: 0 },
+        { x: 240, y: 0 },
+        { x: 240, y: 336 },
+        { x: 0, y: 336 },
+      ],
+    },
+    {
+      id: "r-conf",
+      name: "Conference Room",
+      type: "office",
+      polygon: [
+        { x: 240, y: 0 },
+        { x: 420, y: 0 },
+        { x: 420, y: 140 },
+        { x: 240, y: 140 },
+      ],
+    },
+    {
+      id: "r-exec",
+      name: "Executive Office",
+      type: "office",
+      polygon: [
+        { x: 420, y: 0 },
+        { x: 600, y: 0 },
+        { x: 600, y: 140 },
+        { x: 420, y: 140 },
+      ],
+    },
+    {
+      id: "r-hall",
+      name: "Main Corridor",
+      type: "corridor",
+      polygon: [
+        { x: 240, y: 140 },
+        { x: 600, y: 140 },
+        { x: 600, y: 180 },
+        { x: 240, y: 180 },
+      ],
+    },
+    {
+      id: "r-wc",
+      name: "Accessible Restroom",
+      type: "bathroom",
+      polygon: [
+        { x: 240, y: 180 },
+        { x: 294, y: 180 },
+        { x: 294, y: 336 },
+        { x: 240, y: 336 },
+      ],
+    },
+    {
+      id: "r-eng",
+      name: "Engineering Suite",
+      type: "office",
+      polygon: [
+        { x: 294, y: 180 },
+        { x: 600, y: 180 },
+        { x: 600, y: 336 },
+        { x: 294, y: 336 },
+      ],
+    },
+  ],
+};

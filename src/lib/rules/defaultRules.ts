@@ -1,0 +1,108 @@
+import type { CodeRule } from "@/lib/types";
+
+export const DEFAULT_CODE_RULES: CodeRule[] = [
+  {
+    id: "rule-ada-turning-circle",
+    code: "ADA 2010 §304.3.1",
+    title: "60\" Wheelchair Turning Space",
+    category: "ada",
+    thresholdInches: 60,
+    appliesTo: ["bathroom"],
+    severity: "critical",
+    description:
+      "Accessible restrooms and bathrooms require an unobstructed 60-inch diameter circular turning space.",
+    source: "default",
+    enabled: true,
+  },
+  {
+    id: "rule-ada-door-clear-width",
+    code: "ADA 2010 §404.2.3",
+    title: "32\" Min Door Clear Opening",
+    category: "door",
+    thresholdInches: 32,
+    appliesTo: ["all_doors"],
+    severity: "critical",
+    description:
+      "Doorways must provide a minimum 32-inch clear opening width measured with the leaf open at 90 degrees (nominal width minus 2\" for hinged, 1\" for pocket/sliding).",
+    source: "default",
+    enabled: true,
+  },
+  {
+    id: "rule-ada-door-swing",
+    code: "ADA 2010 §404.2.4",
+    title: "Unobstructed Door Swing Arc",
+    category: "door",
+    thresholdInches: 0,
+    appliesTo: ["hinged_doors"],
+    severity: "critical",
+    description:
+      "Hinged door leaves must sweep a full 90-degree arc without colliding with adjacent walls or partitions.",
+    source: "default",
+    enabled: true,
+  },
+  {
+    id: "rule-irc-corridor-res",
+    code: "IRC 2024 R311.6",
+    title: "36\" Residential Hallway Width",
+    category: "corridor",
+    thresholdInches: 36,
+    appliesTo: ["residential", "corridor"],
+    severity: "critical",
+    description:
+      "Residential hallways and corridors shall not be less than 36 inches in clear width.",
+    source: "default",
+    enabled: true,
+  },
+  {
+    id: "rule-ibc-corridor-comm",
+    code: "IBC 2024 §1020.2",
+    title: "44\" Commercial Corridor Width",
+    category: "corridor",
+    thresholdInches: 44,
+    appliesTo: ["commercial", "corridor"],
+    severity: "critical",
+    description:
+      "Commercial occupancy corridors serving an occupant load of 50 or more require a minimum clear width of 44 inches.",
+    source: "default",
+    enabled: true,
+  },
+  {
+    id: "rule-irc-bedroom-egress",
+    code: "IRC 2024 R310.1",
+    title: "Bedroom Emergency Escape Opening",
+    category: "egress",
+    thresholdInches: 1,
+    appliesTo: ["bedroom"],
+    severity: "critical",
+    description:
+      "Every sleeping room (bedroom) must have at least one operable emergency escape and rescue opening (egress window).",
+    source: "default",
+    enabled: true,
+  },
+  {
+    id: "rule-ibc-egress-travel",
+    code: "IBC 2024 §1017.2",
+    title: "Maximum Exit Access Travel Distance",
+    category: "egress",
+    thresholdInches: 900,
+    appliesTo: ["habitable"],
+    severity: "warning",
+    description:
+      "Path of egress travel from the farthest habitable point to an approved exit door must remain within occupancy travel limits (75 ft unsprinklered dead-end / compact suite threshold).",
+    source: "default",
+    enabled: true,
+  },
+  {
+    id: "rule-irc-habitable-area",
+    code: "IRC 2024 R304.1",
+    title: "70 sq ft Min Habitable Room Area",
+    category: "room_area",
+    thresholdInches: 70,
+    appliesTo: ["bedroom", "living", "office"],
+    severity: "warning",
+    description:
+      "Habitable rooms shall have a net floor area of not less than 70 square feet.",
+    source: "default",
+    enabled: true,
+  },
+];
