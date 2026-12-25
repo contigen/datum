@@ -129,8 +129,27 @@ export function ScaleCalibratorModal({
       const result = String(reader.result ?? "");
       const img = new Image();
       img.onload = () => {
-        setImgDims({ width: img.naturalWidth, height: img.naturalHeight });
-        setImageDataUrl(result);
+        const maxSide = 1024;
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        if (w > maxSide || h > maxSide) {
+          const ratio = Math.min(maxSide / w, maxSide / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          setImageDataUrl(canvas.toDataURL("image/jpeg", 0.85));
+        } else {
+          setImageDataUrl(result);
+        }
+        setImgDims({ width: w, height: h });
         setLineStart(null);
         setLineEnd(null);
       };

@@ -44,6 +44,7 @@ export function AuditReportModal({
   const layers = useDatumStore((s) => s.layers);
 
   const reportSvgRef = React.useRef<SVGSVGElement>(null);
+  const reportSheetRef = React.useRef<HTMLDivElement>(null);
 
   const totalSqFt = Math.round((plan.widthInches * plan.heightInches) / 144);
   const dateStr = new Date().toLocaleDateString("en-US", {
@@ -86,7 +87,83 @@ export function AuditReportModal({
   };
 
   const handlePrintPdf = () => {
-    window.print();
+    const sheetEl = reportSheetRef.current;
+    if (!sheetEl) {
+      window.print();
+      return;
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      document.body.removeChild(iframe);
+      window.print();
+      return;
+    }
+
+    const headStyles = Array.from(
+      document.querySelectorAll('style, link[rel="stylesheet"]')
+    )
+      .map((node) => node.outerHTML)
+      .join("\n");
+
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Datum Permit Pre-Flight Audit — ${plan.name}</title>
+    ${headStyles}
+    <style>
+      @page { size: portrait; margin: 0.45in; }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-sheet-root {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="print-sheet-root">${sheetEl.innerHTML}</div>
+  </body>
+</html>`);
+    doc.close();
+
+    const triggerPrint = () => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      }, 1500);
+    };
+
+    if (iframe.contentWindow?.document.readyState === "complete") {
+      setTimeout(triggerPrint, 250);
+    } else {
+      iframe.onload = () => setTimeout(triggerPrint, 250);
+    }
   };
 
   const pad = 28;
@@ -108,7 +185,10 @@ export function AuditReportModal({
         </DialogHeader>
 
         {/* Printable Report Sheet */}
-        <div className="rounded-lg border border-[#1E2633] bg-white p-6 text-slate-900 shadow-inner selection:bg-slate-900 selection:text-white">
+        <div
+          ref={reportSheetRef}
+          className="rounded-lg border border-[#1E2633] bg-white p-6 text-slate-900 shadow-inner selection:bg-slate-900 selection:text-white"
+        >
           {/* Report Header */}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
             <div>

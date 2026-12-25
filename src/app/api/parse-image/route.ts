@@ -3,6 +3,8 @@ import { getMetaProviderOptions, getModel } from "@/lib/ai/model";
 import { ParsedPlanSchema } from "@/lib/ai/schemas";
 import type { FloorPlan } from "@/lib/types";
 
+export const maxDuration = 120;
+
 function buildCalibratedDemoPlan(
   planName: string,
   occupancy: "residential" | "commercial",
@@ -112,8 +114,9 @@ export async function POST(req: Request) {
     }
 
     const inchesPerPixel = body.realInches / body.pixelLength;
-    const estWidthInches = Math.round((body.imageWidthPx || 800) * inchesPerPixel);
-    const estHeightInches = Math.round((body.imageHeightPx || 600) * inchesPerPixel);
+    // Account for ~25% exterior sheet margins when estimating footprint from full canvas dimensions
+    const estWidthInches = Math.round((body.imageWidthPx || 800) * inchesPerPixel * 0.72);
+    const estHeightInches = Math.round((body.imageHeightPx || 600) * inchesPerPixel * 0.72);
     const occupancy = body.occupancy ?? "residential";
 
     const model = getModel();
@@ -133,27 +136,37 @@ export async function POST(req: Request) {
 
     try {
       const providerOptions = getMetaProviderOptions();
+      // Parse data URL into raw base64 + mediaType for AI SDK v6 file parts
+      const dataUrlMatch = body.imageDataUrl.match(/^data:([^;]+);base64,(.+)$/);
+      const mediaType = dataUrlMatch?.[1] ?? "image/png";
+      const imageData = dataUrlMatch?.[2] ?? body.imageDataUrl;
+
       const { output } = await generateText({
         model,
         output: Output.object({ schema: ParsedPlanSchema }),
         ...(providerOptions ? { providerOptions } : {}),
-        abortSignal: AbortSignal.timeout(25000),
+        maxOutputTokens: 8192,
+        abortSignal: AbortSignal.timeout(90000),
         system: `You are an architectural computer-vision CAD vectorizer.
-Convert the uploaded floor plan image into a clean orthogonal FloorPlan JSON in INCHES (1 unit = 1 inch) using the exact user-calibrated scale (${inchesPerPixel.toFixed(4)} inches per pixel).
-- Total footprint should be approximately ${estWidthInches}" × ${estHeightInches}" (clamped reasonably to 200"-720").
-- Include 4 exterior walls (isExterior: true, locked: true, thickness: 6), interior partition walls (thickness: 4), doors with valid wallId & offset, and closed room polygons matching wall coordinates.
-- At least one exterior door must have isExit: true.`,
+Convert the uploaded floor plan image into an accurate orthogonal FloorPlan JSON in INCHES (1 unit = 1 inch) using the user-calibrated scale (${inchesPerPixel.toFixed(4)} inches per pixel) AND any visible exterior dimension strings printed on the drawing (e.g. 28'-0" = 336", 20'-0" = 240").
+Rules:
+- Measure ONLY the building footprint itself — ignore white page margins and dimension callouts outside the exterior walls.
+- Place the building's top-left exterior corner at (0, 0) and bottom-right at (widthInches, heightInches).
+- Include the 4 exterior perimeter walls (isExterior: true, locked: true, thickness: 6) and every interior partition wall (isExterior: false, locked: false, thickness: 4) matching the rooms visible in the drawing.
+- Include every door visible in the drawing with its exact wallId, offset in inches from wall.start, nominal width in inches (typically 28–36), type ("hinged" | "pocket" | "sliding" | "double"), and swingSide (1 or -1). Mark the exterior entry/exit door with isExit: true.
+- Include every labelled room with a closed orthogonal polygon matching the wall coordinates and accurate room type ("bathroom" | "bedroom" | "kitchen" | "corridor" | "living" | "dining" | "office" | "utility"). Set hasEgressWindow: true only for bedrooms that clearly have an exterior window.`,
         messages: [
           {
             role: "user",
             content: [
               {
                 type: "text",
-                text: `Vectorize this ${occupancy} floor plan named "${body.planName || "Imported Plan"}". Reference calibration: ${body.pixelLength.toFixed(1)}px = ${body.realInches}".`,
+                text: `Vectorize this ${occupancy} floor plan named "${body.planName || "Imported Plan"}". Reference calibration line drawn by user: ${body.pixelLength.toFixed(1)}px = ${body.realInches}" (${inchesPerPixel.toFixed(4)}"/px). Full image canvas (including margins) is ${body.imageWidthPx || 800}×${body.imageHeightPx || 600}px.`,
               },
               {
-                type: "image",
-                image: body.imageDataUrl,
+                type: "file",
+                data: imageData,
+                mediaType,
               },
             ],
           },
@@ -169,10 +182,39 @@ Convert the uploaded floor plan image into a clean orthogonal FloorPlan JSON in 
       }
 
       const normalizedPlan: FloorPlan = {
-        ...output.plan,
+        id: output.plan.id || `imported-${Date.now()}`,
+        name: body.planName || output.plan.name || "Imported Floor Plan",
+        subtitle:
+          output.plan.subtitle ??
+          `${Math.round((output.plan.widthInches * output.plan.heightInches) / 144)} sq ft · ${Math.round(output.plan.widthInches / 12)}' × ${Math.round(output.plan.heightInches / 12)}' · AI Vectorized`,
+        occupancy: output.plan.occupancy,
+        widthInches: Math.round(output.plan.widthInches),
+        heightInches: Math.round(output.plan.heightInches),
+        walls: output.plan.walls.map((w) => ({
+          id: w.id,
+          start: w.start,
+          end: w.end,
+          thickness: w.thickness,
+          isExterior: w.isExterior ?? undefined,
+          locked: w.locked ?? undefined,
+          label: w.label ?? undefined,
+        })),
         doors: output.plan.doors.map((d) => ({
-          ...d,
+          id: d.id,
+          wallId: d.wallId,
+          offset: d.offset,
+          width: d.width,
+          type: d.type,
           swingSide: d.swingSide < 0 ? -1 : 1,
+          isExit: d.isExit ?? undefined,
+          label: d.label ?? undefined,
+        })),
+        rooms: output.plan.rooms.map((r) => ({
+          id: r.id,
+          name: r.name,
+          type: r.type,
+          polygon: r.polygon,
+          hasEgressWindow: r.hasEgressWindow ?? undefined,
         })),
       };
 

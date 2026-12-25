@@ -7,7 +7,6 @@ import {
   PlanPatchSchema,
   PointSchema,
   RoomTypeSchema,
-  WallSchema,
   type PlanPatch,
 } from "@/lib/types";
 
@@ -104,7 +103,17 @@ export const RemediationSchema = z.object({
   options: z.array(RemediationOptionAiSchema).min(1).max(3),
 });
 
-/** Strict JSON-Schema-safe Door & FloorPlan schema (no `oneOf` union on swingSide) */
+/** Strict JSON-Schema-safe Wall, Door, Room & FloorPlan schemas (zero `optional()`, zero `oneOf`) */
+const AiWallSchema = z.object({
+  id: z.string(),
+  start: PointSchema,
+  end: PointSchema,
+  thickness: z.number().positive(),
+  isExterior: z.boolean().nullable(),
+  locked: z.boolean().nullable(),
+  label: z.string().nullable(),
+});
+
 const AiDoorSchema = z.object({
   id: z.string(),
   wallId: z.string(),
@@ -112,8 +121,8 @@ const AiDoorSchema = z.object({
   width: z.number().positive(),
   type: DoorTypeSchema,
   swingSide: z.number().int().describe("1 or -1"),
-  isExit: z.boolean().optional(),
-  label: z.string().optional(),
+  isExit: z.boolean().nullable(),
+  label: z.string().nullable(),
 });
 
 const AiRoomSchema = z.object({
@@ -121,7 +130,7 @@ const AiRoomSchema = z.object({
   name: z.string(),
   type: RoomTypeSchema,
   polygon: z.array(PointSchema).min(3),
-  hasEgressWindow: z.boolean().optional(),
+  hasEgressWindow: z.boolean().nullable(),
 });
 
 export const ParsedPlanSchema = z.object({
@@ -129,11 +138,11 @@ export const ParsedPlanSchema = z.object({
   plan: z.object({
     id: z.string(),
     name: z.string(),
-    subtitle: z.string().optional(),
+    subtitle: z.string().nullable(),
     occupancy: OccupancyTypeSchema,
     widthInches: z.number().positive(),
     heightInches: z.number().positive(),
-    walls: z.array(WallSchema),
+    walls: z.array(AiWallSchema),
     doors: z.array(AiDoorSchema),
     rooms: z.array(AiRoomSchema),
   }),
