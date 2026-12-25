@@ -350,7 +350,7 @@ const CAPABILITIES = [
     index: "02",
     icon: Scale,
     title: "Ordinance-to-Rule Compiler",
-    body: "Paste local municipal amendments or zoning paragraphs. Powered by Meta Muse AI via the Vercel AI SDK, Datum compiles prose into typed, executable CodeRule objects with section citations and audits your plan immediately.",
+    body: "Paste local municipal amendments or zoning paragraphs. Datum compiles code text into executable geometric rules with section citations and audits your plan immediately.",
   },
   {
     index: "03",
@@ -449,7 +449,7 @@ export function LandingPage() {
           <div className="flex flex-col lg:col-span-5">
             <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 font-mono text-[10.5px] text-[#9AA3B2]">
               <span className="size-1.5 rounded-full bg-emerald-400" />
-              IBC 2024 · IRC · ADA 2010 · META MUSE AI
+              IBC 2024 · IRC 2024 · ADA 2010
             </div>
 
             <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white sm:text-5xl sm:leading-[1.06]">
@@ -615,8 +615,8 @@ export function LandingPage() {
               </h2>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-[#7A8394]">
-              Every inch is verified deterministically in TypeScript before the
-              AI layer proposes structural or hardware fixes.
+              Every dimension is verified deterministically before proposing
+              structural or hardware fixes.
             </p>
           </div>
 
@@ -695,7 +695,7 @@ export function LandingPage() {
                     <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-xs">
                       <span className="flex items-center gap-1.5 font-mono text-[11px] text-rose-400">
                         <span className="size-1.5 rounded-full bg-rose-500" />
-                        {audit.criticalCount} planted violations
+                        {audit.criticalCount} code violations
                       </span>
                       <span className="inline-flex items-center gap-1 text-[#C7CEDB] transition-transform group-hover:translate-x-0.5 group-hover:text-white">
                         Open
@@ -740,7 +740,7 @@ export function LandingPage() {
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-xs text-[#5E6778]">
           <span>DATUM — Spatial Building-Code &amp; ADA Compliance Workstation</span>
           <span className="font-mono text-[11px]">
-            Next.js 16 · Deterministic 2D Geometry · Vercel AI SDK · Meta Muse AI
+            IBC 2024 · IRC 2024 · ADA 2010
           </span>
         </footer>
       </section>
