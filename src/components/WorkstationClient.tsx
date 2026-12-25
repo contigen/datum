@@ -85,7 +85,10 @@ export function WorkstationClient({ initialPreset }: WorkstationClientProps) {
 
   return (
     <TooltipProvider>
-      <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#0A0B0E] text-[#F2F4F8]">
+      <div
+        id="datum-app-shell"
+        className="no-print flex h-screen w-screen flex-col overflow-hidden bg-[#0A0B0E] text-[#F2F4F8]"
+      >
         <TopBar
           report={report}
           onOpenCompileModal={() => setCompileOpen(true)}

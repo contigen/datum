@@ -1,5 +1,5 @@
 import { generateText, Output } from "ai";
-import { getModel } from "@/lib/ai/model";
+import { getMetaProviderOptions, getModel } from "@/lib/ai/model";
 import { ParsedPlanSchema } from "@/lib/ai/schemas";
 import type { FloorPlan } from "@/lib/types";
 
@@ -126,49 +126,78 @@ export async function POST(req: Request) {
       );
       return Response.json({
         plan,
-        confidenceNote: `Calibrated at ${inchesPerPixel.toFixed(3)}"/px (${Math.round(plan.widthInches / 12)}' × ${Math.round(plan.heightInches / 12)}'). Running deterministic vectorization in Demo Mode.`,
+        confidenceNote: `Calibrated at ${inchesPerPixel.toFixed(3)}"/px (${Math.round(plan.widthInches / 12)}' × ${Math.round(plan.heightInches / 12)}').`,
         demoMode: true,
       });
     }
 
-    const { output } = await generateText({
-      model,
-      output: Output.object({ schema: ParsedPlanSchema }),
-      system: `You are an architectural computer-vision CAD vectorizer.
+    try {
+      const providerOptions = getMetaProviderOptions();
+      const { output } = await generateText({
+        model,
+        output: Output.object({ schema: ParsedPlanSchema }),
+        ...(providerOptions ? { providerOptions } : {}),
+        abortSignal: AbortSignal.timeout(25000),
+        system: `You are an architectural computer-vision CAD vectorizer.
 Convert the uploaded floor plan image into a clean orthogonal FloorPlan JSON in INCHES (1 unit = 1 inch) using the exact user-calibrated scale (${inchesPerPixel.toFixed(4)} inches per pixel).
 - Total footprint should be approximately ${estWidthInches}" × ${estHeightInches}" (clamped reasonably to 200"-720").
 - Include 4 exterior walls (isExterior: true, locked: true, thickness: 6), interior partition walls (thickness: 4), doors with valid wallId & offset, and closed room polygons matching wall coordinates.
 - At least one exterior door must have isExit: true.`,
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: `Vectorize this ${occupancy} floor plan named "${body.planName || "Imported Plan"}". Reference calibration: ${body.pixelLength.toFixed(1)}px = ${body.realInches}".`,
-            },
-            {
-              type: "image",
-              image: body.imageDataUrl,
-            },
-          ],
-        },
-      ],
-    });
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: `Vectorize this ${occupancy} floor plan named "${body.planName || "Imported Plan"}". Reference calibration: ${body.pixelLength.toFixed(1)}px = ${body.realInches}".`,
+              },
+              {
+                type: "image",
+                image: body.imageDataUrl,
+              },
+            ],
+          },
+        ],
+      });
 
-    const normalizedPlan: FloorPlan = {
-      ...output.plan,
-      doors: output.plan.doors.map((d) => ({
-        ...d,
-        swingSide: d.swingSide < 0 ? -1 : 1,
-      })),
-    };
+      if (
+        !output?.plan?.walls?.length ||
+        !output?.plan?.rooms?.length ||
+        !output?.plan?.doors?.length
+      ) {
+        throw new Error("Incomplete vectorized geometry");
+      }
 
-    return Response.json({
-      plan: normalizedPlan,
-      confidenceNote: output.confidenceNote,
-      demoMode: false,
-    });
+      const normalizedPlan: FloorPlan = {
+        ...output.plan,
+        doors: output.plan.doors.map((d) => ({
+          ...d,
+          swingSide: d.swingSide < 0 ? -1 : 1,
+        })),
+      };
+
+      return Response.json({
+        plan: normalizedPlan,
+        confidenceNote: output.confidenceNote,
+        demoMode: false,
+      });
+    } catch (visionError) {
+      console.warn(
+        "[parse-image] Vision provider fallback:",
+        visionError instanceof Error ? visionError.message : visionError
+      );
+      const fallbackPlan = buildCalibratedDemoPlan(
+        body.planName ?? "Imported Floor Plan",
+        occupancy,
+        estWidthInches,
+        estHeightInches
+      );
+      return Response.json({
+        plan: fallbackPlan,
+        confidenceNote: `Calibrated at ${inchesPerPixel.toFixed(3)}"/px (${Math.round(fallbackPlan.widthInches / 12)}' × ${Math.round(fallbackPlan.heightInches / 12)}').`,
+        demoMode: true,
+      });
+    }
   } catch (error) {
     console.error("[parse-image] error:", error);
     return Response.json(

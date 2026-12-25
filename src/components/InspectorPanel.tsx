@@ -126,11 +126,11 @@ export function InspectorPanel({
             </div>
           </div>
 
-          <div className="text-[12.5px] font-medium text-[#F2F4F8]">
+          <div className="min-w-0 text-[12.5px] font-medium break-words text-[#F2F4F8]">
             {v.title}
           </div>
 
-          <p className="text-[11.5px] leading-relaxed text-[#7E8798]">
+          <p className="min-w-0 text-[11.5px] leading-relaxed break-words text-[#7E8798]">
             {v.message}
           </p>
 
@@ -390,10 +390,11 @@ export function InspectorPanel({
           </ScrollArea>
         </TabsContent>
 
-        {/* COPILOT TAB */}
+        {/* COPILOT TAB — forceMount keeps conversation & tool state alive across tab switches */}
         <TabsContent
           value="copilot"
-          className="flex h-full flex-col overflow-hidden"
+          forceMount
+          className="flex h-full flex-col overflow-hidden data-[state=inactive]:hidden"
         >
           <CopilotDrawer />
         </TabsContent>

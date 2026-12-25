@@ -108,7 +108,7 @@ export function AuditReportModal({
         </DialogHeader>
 
         {/* Printable Report Sheet */}
-        <div className="rounded-lg border border-[#1E2633] bg-white p-6 text-slate-900 shadow-inner">
+        <div className="rounded-lg border border-[#1E2633] bg-white p-6 text-slate-900 shadow-inner selection:bg-slate-900 selection:text-white">
           {/* Report Header */}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
             <div>

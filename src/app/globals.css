@@ -117,20 +117,33 @@ body {
 
 /* Print-ready Permit Pre-Flight Audit Report */
 @media print {
+  @page {
+    size: portrait;
+    margin: 0.5in;
+  }
+
   html,
   body {
     background: #ffffff !important;
     color: #0f172a !important;
     overflow: visible !important;
     height: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  .no-print {
+  .no-print,
+  [data-slot="dialog-overlay"] {
     display: none !important;
   }
 
-  .print-only-report {
+  .print-only-report,
+  [data-slot="dialog-content"].print-only-report {
     position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
     display: block !important;
     background: #ffffff !important;
     color: #0f172a !important;
@@ -138,6 +151,8 @@ body {
     margin: 0 !important;
     width: 100% !important;
     max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
     border: none !important;
     box-shadow: none !important;
   }

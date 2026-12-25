@@ -109,8 +109,8 @@ export function TopBar({
               <SelectItem key={preset.id} value={preset.id}>
                 <div className="flex items-center justify-between gap-3">
                   <span>{preset.name}</span>
-                  <span className="font-mono text-[10px] uppercase text-[#6D7687]">
-                    {preset.occupancy === "residential" ? "RES" : "COM"}
+                  <span className="font-mono text-[10px] capitalize text-[#6D7687]">
+                    {preset.occupancy}
                   </span>
                 </div>
               </SelectItem>
